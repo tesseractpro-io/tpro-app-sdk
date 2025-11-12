@@ -28,9 +28,13 @@
     "build": "tsc",
     "typecheck": "tsc --noEmit",
     "prepublishOnly": "npm run build",
-    "publish:patch": "npm version patch && npm publish --access public",
-    "publish:minor": "npm version minor && npm publish --access public",
-    "publish:major": "npm version major && npm publish --access public"
+    "version:patch": "npm version patch",
+    "version:minor": "npm version minor",
+    "version:major": "npm version major",
+    "publish:do": "pnpm pack && npm publish $(ls -t tesseractpro-tpro-app-sdk-*.tgz | head -1) && rm tesseractpro-tpro-app-sdk-*.tgz",
+    "publish:patch": "npm run version:patch && npm run publish:do",
+    "publish:minor": "npm run version:minor && npm run publish:do",
+    "publish:major": "npm run version:major && npm run publish:do"
   },
   "dependencies": {
     "vite": "^5.0.0",
@@ -55,5 +59,9 @@
     "type": "git",
     "url": "git+https://github.com/tesseractpro-io/tpro-app-sdk.git"
   },
-  "homepage": "https://www.tesseractpro.io"
+  "homepage": "https://www.tesseractpro.io",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
 }
