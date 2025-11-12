@@ -29,9 +29,9 @@
     "typecheck": "tsc --noEmit",
     "prepublishOnly": "npm run build",
     "publish:do": "pnpm pack && npm publish $(ls -t tesseractpro-tpro-app-sdk-*.tgz | head -1) && rm tesseractpro-tpro-app-sdk-*.tgz",
-    "publish:patch": "pnpm version patch && pnpm run publish:do",
-    "publish:minor": "pnpm version minor && pnpm run publish:do",
-    "publish:major": "pnpm version major && pnpm run publish:do"
+    "publish:patch": "./bump-version.sh patch && pnpm run publish:do",
+    "publish:minor": "./bump-version.sh minor && pnpm run publish:do",
+    "publish:major": "./bump-version.sh major && pnpm run publish:do"
   },
   "dependencies": {
     "vite": "^5.0.0",
