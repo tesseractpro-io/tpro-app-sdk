@@ -146,12 +146,11 @@ Data automatically syncs across devices in real-time!
 
 ## Documentation
 
-Visit [docs.tesseractpro.dev](https://docs.tesseractpro.dev) for full documentation.
+Full documentation coming soon.
 
 ## Support
 
-- Website: [tesseractpro.dev](https://tesseractpro.dev)
-- Issues: [GitHub Issues](https://github.com/tesseractpro-io/tpro-app-sdk/issues)
+For support, please contact the TesseractPro team.
 
 ## License
 
