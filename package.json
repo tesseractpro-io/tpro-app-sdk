@@ -28,13 +28,10 @@
     "build": "tsc",
     "typecheck": "tsc --noEmit",
     "prepublishOnly": "npm run build",
-    "version:patch": "npm version patch",
-    "version:minor": "npm version minor",
-    "version:major": "npm version major",
     "publish:do": "pnpm pack && npm publish $(ls -t tesseractpro-tpro-app-sdk-*.tgz | head -1) && rm tesseractpro-tpro-app-sdk-*.tgz",
-    "publish:patch": "npm run version:patch && npm run publish:do",
-    "publish:minor": "npm run version:minor && npm run publish:do",
-    "publish:major": "npm run version:major && npm run publish:do"
+    "publish:patch": "pnpm version patch && pnpm run publish:do",
+    "publish:minor": "pnpm version minor && pnpm run publish:do",
+    "publish:major": "pnpm version major && pnpm run publish:do"
   },
   "dependencies": {
     "vite": "^5.0.0",
