@@ -80,6 +80,56 @@ export interface CurrentBar {
 export interface HistoricalBar extends CurrentBar {}
 
 /**
+ * Picked point from chart
+ */
+export interface PickedPoint {
+  /** Price at picked point */
+  price: number
+  /** Time at picked point (milliseconds) */
+  time: number
+}
+
+/**
+ * Drawing style options
+ */
+export interface DrawStyle {
+  /** Fill color (e.g., "rgba(255, 0, 0, 0.5)") */
+  fill_color?: string
+  /** Stroke/border color */
+  stroke_color?: string
+  /** Stroke width in pixels */
+  stroke_width?: number
+  /** Line dash pattern [dash length, gap length] */
+  line_dash?: number[]
+  /** Font size for text (default: 12) */
+  font_size?: number
+  /** Font weight for text */
+  font_weight?: 'normal' | 'bold'
+  /** Text alignment */
+  text_align?: 'left' | 'center' | 'right'
+  /** Text baseline */
+  text_baseline?: 'top' | 'middle' | 'bottom'
+}
+
+/**
+ * Point in pixel space
+ */
+export interface Point {
+  x: number
+  y: number
+}
+
+/**
+ * Chart redraw callback options
+ */
+export interface ChartRedrawOptions {
+  /** Canvas width in pixels */
+  width: number
+  /** Canvas height in pixels */
+  height: number
+}
+
+/**
  * SDK Context - provides access to the host application
  */
 export interface TProAppContext {
@@ -177,6 +227,102 @@ export interface TProAppContext {
    * @param duration Duration in milliseconds (default: 3000)
    */
   show_toast(message: string, type?: 'info' | 'success' | 'warning' | 'error', duration?: number): void
+
+  /**
+   * Pick points from the chart
+   * @param count Number of points to pick
+   * @param labels Labels for each pick (or single label for all)
+   * @returns Array of picked points, or null if cancelled
+   * @throws Error if chart changes or space changes during picking
+   */
+  pick(count: number, labels: string | string[]): Promise<PickedPoint[] | null>
+
+  /**
+   * Drawing API - draw on the active chart's tools layer
+   */
+  draw: {
+    /**
+     * Draw a line
+     * @param x1 Start X coordinate (pixels)
+     * @param y1 Start Y coordinate (pixels)
+     * @param x2 End X coordinate (pixels)
+     * @param y2 End Y coordinate (pixels)
+     * @param style Drawing style options
+     */
+    line(x1: number, y1: number, x2: number, y2: number, style?: DrawStyle): void
+
+    /**
+     * Draw a rectangle
+     * @param x Top-left X coordinate (pixels)
+     * @param y Top-left Y coordinate (pixels)
+     * @param width Width (pixels)
+     * @param height Height (pixels)
+     * @param style Drawing style options
+     */
+    rectangle(x: number, y: number, width: number, height: number, style?: DrawStyle): void
+
+    /**
+     * Draw a polygon (connected lines)
+     * @param points Array of points in pixel coordinates
+     * @param style Drawing style options
+     */
+    polygon(points: Point[], style?: DrawStyle): void
+
+    /**
+     * Draw text
+     * @param text Text to draw
+     * @param x X coordinate (pixels)
+     * @param y Y coordinate (pixels)
+     * @param style Drawing style options
+     */
+    text(text: string, x: number, y: number, style?: DrawStyle): void
+  }
+
+  /**
+   * Time conversion utilities
+   */
+  time: {
+    /**
+     * Convert time (milliseconds) to X pixel coordinate
+     * @param time Time in milliseconds
+     * @returns X pixel coordinate, or null if conversion not available
+     */
+    to_x(time: number): number | null
+
+    /**
+     * Convert X pixel coordinate to time (milliseconds)
+     * @param x X pixel coordinate
+     * @returns Time in milliseconds, or null if conversion not available
+     */
+    to_time(x: number): number | null
+  }
+
+  /**
+   * Price conversion utilities
+   */
+  price: {
+    /**
+     * Convert price to Y pixel coordinate
+     * @param price Price value
+     * @returns Y pixel coordinate, or null if conversion not available
+     */
+    to_y(price: number): number | null
+
+    /**
+     * Convert Y pixel coordinate to price
+     * @param y Y pixel coordinate
+     * @returns Price value, or null if conversion not available
+     */
+    to_price(y: number): number | null
+  }
+
+  /**
+   * Subscribe to chart redraw events
+   * This is called whenever the active chart redraws, allowing the app to redraw its visualizations
+   * @param callback Called on each chart redraw with options including canvas dimensions
+   * @returns Unsubscribe function
+   */
+  on_chart_redraw(callback: (options: ChartRedrawOptions) => void): () => void
 
   /**
    * Log message (only visible in development)

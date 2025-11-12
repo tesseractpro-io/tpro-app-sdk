@@ -1,4 +1,6 @@
 export * from './types/index.js'
+export * as components from './components/index.js'
+export * from './hooks/index.js'
 
 import type { TProApp } from './types/index.js'
 import { createElement } from 'react'
