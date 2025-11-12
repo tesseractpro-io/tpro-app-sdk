@@ -139,7 +139,6 @@ async function createBasicTemplate(targetDir: string, projectName: string) {
   await fs.writeFile(
     path.join(targetDir, 'src/index.tsx'),
     `import { defineApp } from '@tesseractpro/tpro-app-sdk'
-import { createRoot } from 'react-dom/client'
 import { useState, useEffect } from 'react'
 
 function App({ context }) {
@@ -215,17 +214,7 @@ export default defineApp({
     description: 'A TesseractPro App',
     author: 'Your Name',
   },
-
-  mount: async (container, context) => {
-    // Create React root and render
-    const root = createRoot(container)
-    root.render(<App context={context} />)
-
-    // Return cleanup function
-    return () => {
-      root.unmount()
-    }
-  },
+  component: App,
 })
 `
   )

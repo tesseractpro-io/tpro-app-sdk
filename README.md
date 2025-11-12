@@ -45,10 +45,8 @@ npm run publish
 
 ```typescript
 import { defineApp } from '@tesseractpro/tpro-app-sdk'
-import { createRoot } from 'react-dom/client'
 import { useState, useEffect } from 'react'
 
-// Your React component
 function MyApp({ context }) {
   const [currentPrice, setCurrentPrice] = useState(0)
   const [savedData, setSavedData] = useState(null)
@@ -105,17 +103,7 @@ export default defineApp({
     description: 'Track your trading activity',
     author: 'Your Name',
   },
-
-  mount: async (container, context) => {
-    // Create React root and render
-    const root = createRoot(container)
-    root.render(<MyApp context={context} />)
-
-    // Return cleanup function
-    return () => {
-      root.unmount()
-    }
-  },
+  component: MyApp,
 })
 ```
 

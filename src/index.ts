@@ -9,6 +9,10 @@ import type { TProApp } from './types/index.js'
  * ```typescript
  * import { defineApp } from '@tesseractpro/tpro-app-sdk'
  *
+ * function MyApp({ context }) {
+ *   return <h1>Hello from My App!</h1>
+ * }
+ *
  * export default defineApp({
  *   manifest: {
  *     name: 'My App',
@@ -16,24 +20,11 @@ import type { TProApp } from './types/index.js'
  *     description: 'A simple app',
  *     author: 'Your Name'
  *   },
- *   mount: async (container, context) => {
- *     container.innerHTML = '<h1>Hello from My App!</h1>'
- *
- *     // Listen to bar updates
- *     context.on_bar_update((bar) => {
- *       console.log('New bar:', bar)
- *     })
- *
- *     // Store some data
- *     await context.storage_set('my_key', { value: 123 })
- *   },
- *   unmount: () => {
- *     // Cleanup
- *   }
+ *   component: MyApp
  * })
  * ```
  */
-export function defineApp(app: TProApp): TProApp {
+export function defineApp(app: TProApp): any {
   // Validate manifest
   if (!app.manifest) {
     throw new Error('App manifest is required')
@@ -47,10 +38,27 @@ export function defineApp(app: TProApp): TProApp {
     throw new Error('App manifest.version is required')
   }
 
-  // Validate mount function
-  if (typeof app.mount !== 'function') {
-    throw new Error('App mount function is required')
+  if (!app.component) {
+    throw new Error('App component is required')
   }
 
-  return app
+  const Component = app.component
+
+  // Return app with mount function
+  return {
+    manifest: app.manifest,
+    mount: async (container: HTMLElement, context: any) => {
+      // Dynamic import of react-dom/client
+      const { createRoot } = await import('react-dom/client')
+      const { createElement } = await import('react')
+
+      const root = createRoot(container)
+      root.render(createElement(Component, { context }))
+
+      // Return cleanup function
+      return () => {
+        root.unmount()
+      }
+    },
+  }
 }

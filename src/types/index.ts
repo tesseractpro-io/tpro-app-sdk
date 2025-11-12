@@ -224,15 +224,18 @@ export interface TProAppManifest {
 }
 
 /**
+ * React component type for TProApps
+ */
+export type TProAppComponent = (props: { context: TProAppContext }) => any
+
+/**
  * App definition
  */
 export interface TProApp {
   /** App manifest */
   manifest: TProAppManifest
-  /** App mount function */
-  mount: (container: HTMLElement, context: TProAppContext) => void | Promise<void>
-  /** App unmount function (optional) */
-  unmount?: () => void | Promise<void>
+  /** React component */
+  component: TProAppComponent
 }
 
 /**
