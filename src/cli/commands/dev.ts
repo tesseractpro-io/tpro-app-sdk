@@ -19,7 +19,7 @@ export const devCommand = new Command('dev')
       await fs.access(entryPath)
     } catch {
       console.error(chalk.red(`Entry file not found: ${entry}`))
-      console.log(chalk.white('\nMake sure you have a src/index.ts file in your project.'))
+      console.log(chalk.white('\nMake sure you have a src/index.tsx file in your project.'))
       process.exit(1)
     }
 
