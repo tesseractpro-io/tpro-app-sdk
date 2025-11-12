@@ -97,6 +97,12 @@ async function createBasicTemplate(targetDir: string, projectName: string) {
         },
         dependencies: {
           '@tesseractpro/tpro-app-sdk': '^0.1.0',
+          react: '^18.2.0',
+          'react-dom': '^18.2.0',
+        },
+        devDependencies: {
+          '@types/react': '^18.2.0',
+          '@types/react-dom': '^18.2.0',
         },
       },
       null,
@@ -114,6 +120,7 @@ async function createBasicTemplate(targetDir: string, projectName: string) {
           module: 'ESNext',
           moduleResolution: 'bundler',
           lib: ['ES2022', 'DOM'],
+          jsx: 'react-jsx',
           strict: true,
           esModuleInterop: true,
           skipLibCheck: true,
@@ -128,10 +135,78 @@ async function createBasicTemplate(targetDir: string, projectName: string) {
   // src directory
   await fs.mkdir(path.join(targetDir, 'src'))
 
-  // src/index.ts
+  // src/index.tsx
   await fs.writeFile(
-    path.join(targetDir, 'src/index.ts'),
+    path.join(targetDir, 'src/index.tsx'),
     `import { defineApp } from '@tesseractpro/tpro-app-sdk'
+import { createRoot } from 'react-dom/client'
+import { useState, useEffect } from 'react'
+
+function App({ context }) {
+  const [currentPrice, setCurrentPrice] = useState(0)
+  const [savedData, setSavedData] = useState(null)
+
+  useEffect(() => {
+    // Subscribe to bar updates
+    const unsubscribe = context.on_bar_update((bar) => {
+      setCurrentPrice(bar.close)
+      context.log('New bar:', bar)
+    })
+
+    // Load saved data
+    context.storage_get('app_data').then(setSavedData)
+
+    return () => unsubscribe()
+  }, [context])
+
+  const handleSave = async () => {
+    const data = { timestamp: Date.now(), price: currentPrice }
+    await context.storage_set('app_data', data)
+    setSavedData(data)
+    context.show_toast('Data saved!', 'success')
+  }
+
+  const handleLoad = async () => {
+    const data = await context.storage_get('app_data')
+    setSavedData(data)
+    if (data) {
+      context.show_toast('Data loaded!', 'info')
+    }
+  }
+
+  return (
+    <div style={{ padding: '20px', fontFamily: 'sans-serif' }}>
+      <h1>Hello from ${projectName}!</h1>
+
+      <div style={{ marginBottom: '10px' }}>
+        <strong>Market:</strong> {context.market.symbol}
+      </div>
+      <div style={{ marginBottom: '10px' }}>
+        <strong>Timeframe:</strong> {context.timeframe.label}
+      </div>
+      <div style={{ marginBottom: '20px' }}>
+        <strong>Current Price:</strong> {currentPrice > 0 ? currentPrice.toFixed(2) : 'Loading...'}
+      </div>
+
+      <div style={{ display: 'flex', gap: '10px', marginBottom: '10px' }}>
+        <button onClick={handleSave}>Save Data</button>
+        <button onClick={handleLoad}>Load Data</button>
+      </div>
+
+      {savedData && (
+        <div style={{
+          marginTop: '10px',
+          padding: '10px',
+          backgroundColor: '#f0f0f0',
+          borderRadius: '4px'
+        }}>
+          <strong>Saved Data:</strong>
+          <pre>{JSON.stringify(savedData, null, 2)}</pre>
+        </div>
+      )}
+    </div>
+  )
+}
 
 export default defineApp({
   manifest: {
@@ -142,47 +217,14 @@ export default defineApp({
   },
 
   mount: async (container, context) => {
-    // Create UI
-    container.innerHTML = \`
-      <div style="padding: 20px; font-family: sans-serif;">
-        <h1>Hello from ${projectName}!</h1>
-        <p>Market: \${context.market.symbol}</p>
-        <p>Timeframe: \${context.timeframe.label}</p>
-        <button id="save-btn">Save Data</button>
-        <button id="load-btn">Load Data</button>
-        <div id="output"></div>
-      </div>
-    \`
-
-    const saveBtn = container.querySelector('#save-btn')
-    const loadBtn = container.querySelector('#load-btn')
-    const output = container.querySelector('#output')
-
-    saveBtn?.addEventListener('click', async () => {
-      await context.storage_set('counter', { count: Date.now() })
-      context.show_toast('Data saved!', 'success')
-    })
-
-    loadBtn?.addEventListener('click', async () => {
-      const data = await context.storage_get<{ count: number }>('counter')
-      if (output) {
-        output.textContent = \`Loaded: \${JSON.stringify(data)}\`
-      }
-    })
-
-    // Subscribe to bar updates
-    const unsubscribe = context.on_bar_update((bar) => {
-      context.log('New bar:', bar)
-    })
+    // Create React root and render
+    const root = createRoot(container)
+    root.render(<App context={context} />)
 
     // Return cleanup function
     return () => {
-      unsubscribe()
+      root.unmount()
     }
-  },
-
-  unmount: () => {
-    // Cleanup
   },
 })
 `

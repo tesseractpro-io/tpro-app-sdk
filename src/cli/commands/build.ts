@@ -6,7 +6,7 @@ import fs from 'fs/promises'
 
 export const buildCommand = new Command('build')
   .description('Build app for production')
-  .option('-e, --entry <file>', 'Entry file', 'src/index.ts')
+  .option('-e, --entry <file>', 'Entry file', 'src/index.tsx')
   .option('-o, --output <dir>', 'Output directory', 'dist')
   .action(async (options) => {
     const entry = options.entry

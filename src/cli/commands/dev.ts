@@ -7,7 +7,7 @@ import fs from 'fs/promises'
 export const devCommand = new Command('dev')
   .description('Start development server')
   .option('-p, --port <port>', 'Port to run dev server on', '3000')
-  .option('-e, --entry <file>', 'Entry file', 'src/index.ts')
+  .option('-e, --entry <file>', 'Entry file', 'src/index.tsx')
   .action(async (options) => {
     const port = parseInt(options.port)
     const entry = options.entry
