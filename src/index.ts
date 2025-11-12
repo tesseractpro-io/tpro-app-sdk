@@ -1,6 +1,8 @@
 export * from './types/index.js'
 
 import type { TProApp } from './types/index.js'
+import { createElement } from 'react'
+import { createRoot } from 'react-dom/client'
 
 /**
  * Define a Tesseract Pro App
@@ -48,10 +50,6 @@ export function defineApp(app: TProApp): any {
   return {
     manifest: app.manifest,
     mount: async (container: HTMLElement, context: any) => {
-      // Dynamic import of react-dom/client
-      const { createRoot } = await import('react-dom/client')
-      const { createElement } = await import('react')
-
       const root = createRoot(container)
       root.render(createElement(Component, { context }))
 

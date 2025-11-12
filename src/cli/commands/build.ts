@@ -41,7 +41,7 @@ export const buildCommand = new Command('build')
             fileName: () => 'app.js',
           },
           rollupOptions: {
-            external: [],
+            external: ['react', 'react-dom', 'react-dom/client', 'react/jsx-runtime'],
           },
           minify: true,
           sourcemap: false,

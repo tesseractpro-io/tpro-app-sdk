@@ -8,6 +8,11 @@ import { fileURLToPath } from 'url'
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
+// Read the SDK version from package.json
+const packageJsonPath = path.resolve(__dirname, '../../../package.json')
+const packageJson = JSON.parse(await fs.readFile(packageJsonPath, 'utf-8'))
+const SDK_VERSION = `^${packageJson.version}`
+
 export const createCommand = new Command('create')
   .description('Create a new TProApp project')
   .argument('[name]', 'Project name')
@@ -96,7 +101,7 @@ async function createBasicTemplate(targetDir: string, projectName: string) {
           publish: 'tpro-app publish',
         },
         dependencies: {
-          '@tesseractpro/tpro-app-sdk': '^0.1.0',
+          '@tesseractpro/tpro-app-sdk': SDK_VERSION,
           react: '^18.2.0',
           'react-dom': '^18.2.0',
         },
