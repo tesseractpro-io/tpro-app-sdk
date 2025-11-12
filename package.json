@@ -28,9 +28,9 @@
     "build": "tsc",
     "typecheck": "tsc --noEmit",
     "prepublishOnly": "pnpm build",
-    "publish:patch": "npm version patch && npm publish --access public",
-    "publish:minor": "npm version minor && npm publish --access public",
-    "publish:major": "npm version major && npm publish --access public"
+    "publish:patch": "pnpm version patch && pnpm publish --access public --no-git-checks",
+    "publish:minor": "pnpm version minor && pnpm publish --access public --no-git-checks",
+    "publish:major": "pnpm version major && pnpm publish --access public --no-git-checks"
   },
   "dependencies": {
     "vite": "^5.0.0",
