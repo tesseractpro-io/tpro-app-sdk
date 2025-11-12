@@ -1,6 +1,6 @@
 {
   "name": "@tesseractpro/tpro-app-sdk",
-  "version": "0.5.3",
+  "version": "0.6.0",
   "description": "SDK for building Tesseract Pro Apps",
   "type": "module",
   "main": "./dist/index.js",
@@ -42,7 +42,8 @@
     "express": "^4.18.2",
     "cors": "^2.8.5",
     "chokidar": "^3.5.3",
-    "ws": "^8.14.2"
+    "ws": "^8.14.2",
+    "lucide-react": "^0.414.0"
   },
   "devDependencies": {
     "@types/node": "^20.10.0",
