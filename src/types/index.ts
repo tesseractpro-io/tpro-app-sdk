@@ -1,6 +1,5 @@
 /**
  * Storage scope flags (bitwise)
- * Note: APPID and USER scopes are always enforced by the server
  */
 export enum StorageScope {
   /** Scoped to the current market */
